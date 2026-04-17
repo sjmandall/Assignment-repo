@@ -1,0 +1,75 @@
+pipeline {
+    agent any
+
+    environment {
+        APP_ENV   = 'ci'
+        APP_DEBUG = 'false'
+        IMAGE_NAME = 'appdb'
+        IMAGE_TAG  = 'latest'
+    }
+
+    options {
+        timestamps()
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Lint / Validate') {
+            steps {
+                sh '''
+                  set -e
+
+                  echo "Validating Dockerfile syntax..."
+                  docker run --rm -i hadolint/hadolint < docker/Dockerfile || echo "Hadolint warnings only"
+
+                  echo "Validating shell scripts..."
+                  find scripts -maxdepth 1 -name "*.sh" -print0 | xargs -0 -n1 bash -n
+
+                  echo "Checking required env example file..."
+                  test -f app/config/app.env.example
+                '''
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                sh '''
+                  set -e
+                  docker build -t ${IMAGE_NAME}:${IMAGE_TAG} -f docker/Dockerfile .
+                '''
+            }
+        }
+
+        stage('Smoke Test') {
+            steps {
+                sh '''
+                  set -e
+                  docker compose -f docker/docker-compose.yaml up -d
+                  sleep 20
+                  ./scripts/test_smoke.sh
+                  docker compose -f docker/docker-compose.yaml down
+                '''
+            }
+        }
+
+        stage('Deploy (documented only)') {
+            when {
+                expression { false }  // required by assignment but disabled
+            }
+            steps {
+                echo 'Deploy stage is documented but disabled for this exercise.'
+            }
+        }
+    }
+
+    post {
+        always {
+            sh 'docker compose -f docker/docker-compose.yaml down || true'
+        }
+    }
+}

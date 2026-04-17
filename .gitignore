@@ -1,0 +1,8 @@
+.env
+backups/
+vendor/
+node_modules/
+*.log
+.idea/
+.vscode/
+.DS_Store

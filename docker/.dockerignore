@@ -1,0 +1,12 @@
+.git
+.gitignore
+ci
+docs
+scripts
+docker
+Makefile
+CHANGELOG.md
+README.md
+*.log
+*.tmp
+.env

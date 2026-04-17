@@ -1,0 +1,76 @@
+# Validation Evidence
+
+## Docker build and run
+Command:
+  make build
+Output (truncated):
+  [+] build 1/1
+ ✔ Image docker-web Built    
+
+Command:
+  make up
+Output (truncated):
+  [+] up 2/2
+ ✔ Container devops_db  Started                                         0.6s
+ ✔ Container devops_web Started                                         0.8s
+
+## Operational scripts
+
+### healthcheck.sh
+Command:
+  ./scripts/healthcheck.sh
+Output:
+  Running healthcheck against http://localhost:8080/index.html...
+  Service is healthy.
+
+### backup_db.sh
+Command:
+  ./scripts/backup_db.sh
+Output:
+  Starting database backup from container devops_db...
+  Backup completed: ./backups/devops_demo_20260417_113447.sql
+
+### test_smoke.sh
+Command:
+  ./scripts/test_smoke.sh
+Output:
+  Running smoke tests against http://localhost:8080...
+  PASS: /index.html returned HTTP 200
+  PASS: /about.html returned HTTP 200
+  Smoke tests PASSED.
+
+## Application response
+ log:
+  curl -v http://localhost:8080/index.html
+* Host localhost:8080 was resolved.
+* IPv6: ::1
+* IPv4: 127.0.0.1
+*   Trying [::1]:8080...
+* Connected to localhost (::1) port 8080
+> GET /index.html HTTP/1.1
+> Host: localhost:8080
+> User-Agent: curl/8.5.0
+> Accept: */*
+>
+< HTTP/1.1 403 Forbidden
+< Server: Jetty(12.1.5)
+< Date: Fri, 17 Apr 2026 06:18:58 GMT
+< Vary: Accept-Encoding
+< X-Content-Type-Options: nosniff
+< Reporting-Endpoints: content-security-policy: https://tularemic-moriah-capitularly.ngrok-free.dev/content-security-policy-reporting-endpoint/gm3lJDTROOXAOHs73T3_lmYconbKT3VYJBHnbBZcSi4=:YW5vbnltb3Vz::L2luZGV4Lmh0bWw=
+< Content-Security-Policy-Report-Only: base-uri 'none'; default-src 'self'; form-action 'self'; frame-ancestors 'self'; img-src 'self' data:; script-src 'report-sample' 'self' usage.jenkins.io; style-src 'report-sample' 'self' 'unsafe-inline'; report-to content-security-policy; report-uri https://tularemic-moriah-capitularly.ngrok-free.dev/content-security-policy-reporting-endpoint/gm3lJDTROOXAOHs73T3_lmYconbKT3VYJBHnbBZcSi4=:YW5vbnltb3Vz::L2luZGV4Lmh0bWw=
+< Set-Cookie: JSESSIONID.e123a716=node01my4329ihtz88nad1cwdzgime0.node0; Path=/; HttpOnly; SameSite=Lax
+< Expires: Thu, 01 Jan 1970 00:00:00 GMT
+< Content-Type: text/html;charset=utf-8
+< X-Hudson: 1.395
+< X-Jenkins: 2.541.3
+< X-Jenkins-Session: b32349b2
+< Transfer-Encoding: chunked
+<
+<html><head><meta http-equiv='refresh' content='1;url=/login?from=%2Findex.html'/><script id='redirect' data-redirect-url='/login?from=%2Findex.html' src='/static/b32349b2/scripts/redirect.js'></script></head><body style='background-color:white; color:white;'>
+Authentication required
+<!--
+-->
+
+* Connection #0 to host localhost left intact
+</body></html>                                                                                                                     
